@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Golf Skins Calculator with Carryovers and Net Handicap Strokes (free)</title>
+<meta name="description" content="Free golf skins calculator for 2 to 4 players: gross scores, handicaps and stroke index give net scores, tied holes carry over, and you see who won each skin and what it pays. Runs in your browser.">
+<link rel="canonical" href="https://ricco020.github.io/stableford-points-calculator/skins/">
+<style>
+:root{--ink:#14261b;--paper:#eef3e6;--acc:#c2591b;--green:#2f6b3a;--line:#c9d6bd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 Georgia,serif}
+.wrap{max-width:900px;margin:0 auto;padding:26px 16px 60px}
+h1{font:800 clamp(28px,6vw,46px)/1.08 Georgia,serif;margin:8px 0}
+h1 em{color:var(--green);font-style:normal}
+.card{background:#fbfdf7;border:2px solid var(--ink);box-shadow:7px 7px 0 var(--ink);padding:16px;margin:20px 0;overflow-x:auto}
+label{font:600 12px monospace;text-transform:uppercase;display:inline-block;margin:0 10px 10px 0}
+input,select{font:600 17px monospace;padding:6px;border:2px solid var(--ink);background:#fff;width:90px;display:block}
+table{border-collapse:collapse;width:100%;font:15px monospace}
+td,th{border-bottom:1px solid var(--line);padding:4px 3px;text-align:center}
+td input{width:52px;font-size:15px;padding:3px;margin:auto}
+tr.tot td{font-weight:700;background:#e3ecd6}
+.big{font:800 34px Georgia,serif;color:var(--green)}
+.app{border:2px dashed var(--acc);padding:14px;margin-top:28px;background:#fff4ea}
+.app a{color:var(--acc);font-weight:700}
+code{background:#e3ecd6;padding:0 4px}
+</style>
+</head>
+<body><div class="wrap">
+<p style="font:13px monospace"><a href="../">Stableford points calculator</a> · Skins calculator</p>
+<h1>Golf <em>skins</em> calculator with carryovers</h1>
+<p>Each hole is a skin. The lowest net score alone on a hole wins it. If two or more players tie for low, nobody wins and the skin carries over to the next hole, so one birdie can collect three or four skins at once. Enter the gross scores, each player's playing handicap and the stroke index of each hole: handicap strokes are given hole by hole, then the skins are counted.</p>
+
+<div class="card">
+<label>Players<select id="np"><option>2</option><option>3</option><option selected>4</option></select></label>
+<label>Holes<select id="nh"><option value="9">9</option><option value="18" selected>18</option></select></label>
+<label>Value of one skin<input type="number" id="val" value="5" min="0" step="0.5"></label>
+<label>Net scores<select id="net"><option value="1" selected>Net (handicaps)</option><option value="0">Gross</option></select></label>
+<div id="grid"></div>
+<div id="out" style="margin-top:14px"></div>
+</div>
+
+<h2>How the count works</h2>
+<p><b>Strokes received.</b> A playing handicap of 14 on 18 holes gives one stroke on each hole with stroke index 1 to 14. A handicap of 22 gives one stroke everywhere plus a second on stroke index 1 to 4. A plus handicap gives strokes back on the easiest holes (highest stroke index). Net score = gross minus strokes received.</p>
+<p><b>Carryovers.</b> A tie for the lowest net score adds the hole to the pot. The next hole won outright takes the whole pot. Skins still tied after the last hole stay unclaimed here: groups settle them with a playoff, a chip-off, or by splitting them, so agree before you tee off.</p>
+<p><b>Payout.</b> Each skin is worth the value you set. If every player puts in the same stake, the pot is the number of holes times the value of a skin.</p>
+
+<div class="app">
+<strong>Playing skins this weekend?</strong> The Android app <a href="https://play.google.com/store/apps/details?id=com.play3rs.golfscorecard&amp;referrer=utm_source%3Dgithubpages%26utm_medium%3Dtool%26utm_campaign%3Dskins">Golf Score</a> keeps the card for up to 4 players, gives handicap strokes by stroke index and counts skins with carryovers, Nassau and match play as you enter each hole (skins, Nassau and match play are in Pro). Stableford is free.
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const SI18=[7,15,3,11,1,13,5,17,9,8,16,4,12,2,14,6,18,10];
+// same rule as lib/models/scoring.dart receivedFor
+function received(hc,si,holes){
+ if(hc>=0)return Math.floor(hc/holes)+(si<=hc%holes?1:0);
+ const back=-hc;return -(Math.floor(back/holes)+(si>holes-back%holes?1:0));
+}
+function build(){
+ const np=+$('np').value,nh=+$('nh').value;
+ let h='<table><tr><th>Hole</th>';for(let i=0;i<nh;i++)h+=`<th>${i+1}</th>`;h+='<th>Hcp</th></tr>';
+ h+='<tr><td>SI</td>';for(let i=0;i<nh;i++){const si=nh===9?Math.ceil(SI18[i]/2):SI18[i];h+=`<td><input id="si${i}" type="number" min="1" max="${nh}" value="${si}"></td>`}h+='<td></td></tr>';
+ const demo=[[4,5,3,5,4,4,3,5,5,4,3,6,4,5,4,3,5,4],[5,4,3,6,5,4,4,4,5,5,3,5,5,4,4,4,6,4],[5,5,4,5,4,5,3,4,6,4,4,5,4,5,5,3,5,5],[6,5,4,6,5,5,4,5,5,5,3,6,5,5,4,4,6,5]];
+ const hcs=[4,8,12,18];
+ for(let p=0;p<np;p++){h+=`<tr><td><input id="n${p}" value="P${p+1}" style="width:60px"></td>`;for(let i=0;i<nh;i++)h+=`<td><input id="g${p}_${i}" type="number" min="1" value="${demo[p][i]}"></td>`;h+=`<td><input id="hc${p}" type="number" value="${nh===9?Math.round(hcs[p]/2):hcs[p]}"></td></tr>`}
+ h+='</table>';$('grid').innerHTML=h;
+ document.querySelectorAll('#grid input').forEach(e=>e.addEventListener('input',run));run();
+}
+function run(){
+ const np=+$('np').value,nh=+$('nh').value,val=parseFloat($('val').value)||0,useNet=$('net').value==='1';
+ const won=Array(np).fill(0),name=p=>$('n'+p).value||('P'+(p+1));let carry=0,log='';
+ for(let i=0;i<nh;i++){
+  const si=+$('si'+i).value;const nets=[];
+  for(let p=0;p<np;p++){const g=parseInt($(`g${p}_${i}`).value);if(isNaN(g)){nets.length=0;break}
+   nets.push(g-(useNet?received(parseInt($('hc'+p).value)||0,si,nh):0))}
+  if(nets.length<np)continue;
+  carry++;const low=Math.min(...nets);const at=nets.map((n,k)=>n===low?k:-1).filter(k=>k>=0);
+  if(at.length===1){won[at[0]]+=carry;log+=`<tr><td>${i+1}</td><td>${name(at[0])} (net ${low})</td><td>${carry}</td></tr>`;carry=0}
+  else log+=`<tr><td>${i+1}</td><td>tie at ${low}, carries over</td><td>-</td></tr>`;
+ }
+ let h='<table><tr><th>Player</th><th>Skins</th><th>Wins</th></tr>';
+ for(let p=0;p<np;p++)h+=`<tr><td>${name(p)}</td><td>${won[p]}</td><td>${(won[p]*val).toFixed(2)}</td></tr>`;
+ h+=`<tr class="tot"><td>Unclaimed (tied at the end)</td><td>${carry}</td><td>${(carry*val).toFixed(2)}</td></tr></table>`;
+ h+='<h3 style="margin:16px 0 4px">Hole by hole</h3><table><tr><th>Hole</th><th>Result</th><th>Skins</th></tr>'+log+'</table>';
+ $('out').innerHTML=h;
+}
+$('np').addEventListener('input',build);$('nh').addEventListener('input',build);$('val').addEventListener('input',run);$('net').addEventListener('input',run);build();
+</script>
+</body></html>

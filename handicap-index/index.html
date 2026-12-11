@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Golf Handicap Index Calculator from Your Last 20 Scores (WHS table, free)</title>
+<meta name="description" content="Free golf handicap index calculator: enter up to 20 rounds with score, course rating and slope, get each score differential and an index estimate using the World Handicap System table of how many differentials count.">
+<link rel="canonical" href="https://ricco020.github.io/stableford-points-calculator/handicap-index/">
+<style>
+:root{--ink:#14261b;--paper:#eef3e6;--acc:#c2591b;--green:#2f6b3a;--line:#c9d6bd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 Georgia,serif}
+.wrap{max-width:900px;margin:0 auto;padding:26px 16px 60px}
+h1{font:800 clamp(28px,6vw,46px)/1.08 Georgia,serif;margin:8px 0}
+h1 em{color:var(--green);font-style:normal}
+.card{background:#fbfdf7;border:2px solid var(--ink);box-shadow:7px 7px 0 var(--ink);padding:16px;margin:20px 0;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:15px monospace}
+td,th{border-bottom:1px solid var(--line);padding:4px 3px;text-align:center}
+td input{width:76px;font:600 15px monospace;padding:3px;border:2px solid var(--ink);background:#fff}
+tr.keep td{background:#dcebd0;font-weight:700}
+.big{font:800 34px Georgia,serif;color:var(--green)}
+.app{border:2px dashed var(--acc);padding:14px;margin-top:28px;background:#fff4ea}
+.app a{color:var(--acc);font-weight:700}
+button{font:700 14px monospace;border:2px solid var(--ink);background:#fff;padding:6px 10px;margin-top:10px;cursor:pointer}
+</style>
+</head>
+<body><div class="wrap">
+<p style="font:13px monospace"><a href="../">Stableford points calculator</a> · <a href="../skins/">Skins</a> · <a href="../nassau/">Nassau</a> · Handicap index</p>
+<h1>Golf <em>handicap index</em> calculator</h1>
+<p>Your handicap index comes from your most recent 20 scores, not all of them. Each round becomes a score differential, then only the lowest few count, and how many depends on how many rounds you have. Enter your rounds newest first: adjusted gross score, course rating and slope from the scorecard. Leave the rating empty to use par 72, and the slope empty to use 113.</p>
+<div class="card">
+<table><thead><tr><th>#</th><th>Adjusted score</th><th>Course rating</th><th>Slope</th><th>Differential</th></tr></thead><tbody id="rows"></tbody></table>
+<button id="more">Add a round</button>
+<div id="out" style="margin-top:14px"></div>
+</div>
+<h2>The formula</h2>
+<p><b>Score differential</b> = (113 / slope) &times; (adjusted gross score &minus; course rating). A score of 90 on a course rated 71.2 with a slope of 128 gives (113 / 128) &times; 18.8 = 16.6. The adjusted gross score caps each hole at net double bogey: par plus 2 plus the strokes you receive on that hole.</p>
+<p><b>Handicap index</b> = average of the lowest differentials, plus the adjustment below when you have few rounds, rounded to one decimal and capped at 54.0. You need at least 3 rounds.</p>
+<table style="max-width:420px"><thead><tr><th>Rounds</th><th>Lowest counted</th><th>Adjustment</th></tr></thead><tbody><tr><td>3</td><td>1</td><td>-2.0</td></tr><tr><td>4</td><td>1</td><td>-1.0</td></tr><tr><td>5</td><td>1</td><td></td></tr><tr><td>6</td><td>2</td><td>-1.0</td></tr><tr><td>7</td><td>2</td><td></td></tr><tr><td>8</td><td>2</td><td></td></tr><tr><td>9</td><td>3</td><td></td></tr><tr><td>10</td><td>3</td><td></td></tr><tr><td>11</td><td>3</td><td></td></tr><tr><td>12</td><td>4</td><td></td></tr><tr><td>13</td><td>4</td><td></td></tr><tr><td>14</td><td>4</td><td></td></tr><tr><td>15</td><td>5</td><td></td></tr><tr><td>16</td><td>5</td><td></td></tr><tr><td>17</td><td>6</td><td></td></tr><tr><td>18</td><td>6</td><td></td></tr><tr><td>19</td><td>7</td><td></td></tr><tr><td>20+</td><td>8</td><td></td></tr></tbody></table>
+<p>This is an estimate for your own tracking, not an official index: your federation or club also applies the playing conditions of the day, the low index cap and other rules this page does not know about.</p>
+<div class="app"><strong>Tired of copying scores into a table?</strong> The Android app <a href="https://play.google.com/store/apps/details?id=com.play3rs.golfscorecard&amp;referrer=utm_source%3Dgithubpages%26utm_medium%3Dtool%26utm_campaign%3Dhandicap-index">Golf Score</a> keeps the scorecard hole by hole with handicap strokes by stroke index. It is free with ads. Its Pro option adds statistics and this handicap estimate, computed from the differentials of your saved 18 hole rounds with the same table, plus games with friends and unlimited courses.</div>
+</div>
+<script>
+const T={"3": [1, -2.0], "4": [1, -1.0], "5": [1, 0.0], "6": [2, -1.0], "7": [2, 0.0], "8": [2, 0.0], "9": [3, 0.0], "10": [3, 0.0], "11": [3, 0.0], "12": [4, 0.0], "13": [4, 0.0], "14": [4, 0.0], "15": [5, 0.0], "16": [5, 0.0], "17": [6, 0.0], "18": [6, 0.0], "19": [7, 0.0], "20": [8, 0.0]};
+const $=id=>document.getElementById(id);let n=8;
+function num(v){const x=parseFloat(String(v).replace(",","."));return isFinite(x)?x:null}
+function diff(s,r,sl){if(s===null)return null;const rating=r===null?72:r,slope=sl===null||sl<=0?113:sl;return (113/slope)*(s-rating)}
+function estimate(d){d=d.slice(0,20);const k=d.length;if(k<3)return null;const [keep,adj]=T[String(k)];const best=[...d].sort((a,b)=>a-b).slice(0,keep);
+const avg=best.reduce((a,b)=>a+b,0)/keep+adj;return {index:Math.round(Math.min(avg,54)*10)/10,keep,adj,best}}
+function build(){const tb=$("rows");const old=[...tb.querySelectorAll("tr")].map(tr=>[...tr.querySelectorAll("input")].map(i=>i.value));tb.innerHTML="";
+for(let i=0;i<n;i++){const tr=document.createElement("tr");tr.innerHTML=`<td>${i+1}</td><td><input inputmode="decimal"></td><td><input inputmode="decimal"></td><td><input inputmode="numeric"></td><td class="d"></td>`;
+const ins=tr.querySelectorAll("input");(old[i]||[]).forEach((v,j)=>ins[j].value=v);ins.forEach(x=>x.oninput=calc);tb.appendChild(tr)}calc()}
+function calc(){const trs=[...$("rows").querySelectorAll("tr")];const ds=[];
+trs.forEach(tr=>{const v=[...tr.querySelectorAll("input")].map(i=>num(i.value));const d=diff(v[0],v[1],v[2]);tr.className="";tr.querySelector(".d").textContent=d===null?"":d.toFixed(1);if(d!==null)ds.push({d,tr})});
+const e=estimate(ds.map(x=>x.d));if(!e){$("out").innerHTML="Enter at least 3 rounds.";return}
+const used=ds.slice(0,20).map(x=>x).sort((a,b)=>a.d-b.d).slice(0,e.keep);used.forEach(x=>x.tr.className="keep");
+$("out").innerHTML=`<div class="big">${e.index.toFixed(1)}</div>Lowest ${e.keep} of ${Math.min(ds.length,20)} differentials averaged${e.adj?`, adjustment ${e.adj>0?"+":""}${e.adj.toFixed(1)}`:""}. Counted rounds are highlighted.`}
+$("more").onclick=()=>{if(n<20){n++;build()}};build();
+</script>
+</body>
+</html>

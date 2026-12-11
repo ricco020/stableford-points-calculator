@@ -25,7 +25,7 @@ button{font:700 14px monospace;border:2px solid var(--ink);background:#fff;paddi
 </style>
 </head>
 <body><div class="wrap">
-<p style="font:13px monospace"><a href="../">Stableford points calculator</a> · <a href="../skins/">Skins</a> · <a href="../nassau/">Nassau</a> · Handicap index</p>
+<p style="font:13px monospace"><a href="../">Stableford points calculator</a> · <a href="../skins/">Skins</a> · <a href="../nassau/">Nassau</a> · Handicap index · <a href="../net-double-bogey/">Net double bogey</a></p>
 <h1>Golf <em>handicap index</em> calculator</h1>
 <p>Your handicap index comes from your most recent 20 scores, not all of them. Each round becomes a score differential, then only the lowest few count, and how many depends on how many rounds you have. Enter your rounds newest first: adjusted gross score, course rating and slope from the scorecard. Leave the rating empty to use par 72, and the slope empty to use 113.</p>
 <div class="card">
@@ -34,7 +34,7 @@ button{font:700 14px monospace;border:2px solid var(--ink);background:#fff;paddi
 <div id="out" style="margin-top:14px"></div>
 </div>
 <h2>The formula</h2>
-<p><b>Score differential</b> = (113 / slope) &times; (adjusted gross score &minus; course rating). A score of 90 on a course rated 71.2 with a slope of 128 gives (113 / 128) &times; 18.8 = 16.6. The adjusted gross score caps each hole at net double bogey: par plus 2 plus the strokes you receive on that hole.</p>
+<p><b>Score differential</b> = (113 / slope) &times; (adjusted gross score &minus; course rating). A score of 90 on a course rated 71.2 with a slope of 128 gives (113 / 128) &times; 18.8 = 16.6. The adjusted gross score caps each hole at net double bogey: par plus 2 plus the strokes you receive on that hole (<a href="../net-double-bogey/">work it out hole by hole here</a>).</p>
 <p><b>Handicap index</b> = average of the lowest differentials, plus the adjustment below when you have few rounds, rounded to one decimal and capped at 54.0. You need at least 3 rounds.</p>
 <table style="max-width:420px"><thead><tr><th>Rounds</th><th>Lowest counted</th><th>Adjustment</th></tr></thead><tbody><tr><td>3</td><td>1</td><td>-2.0</td></tr><tr><td>4</td><td>1</td><td>-1.0</td></tr><tr><td>5</td><td>1</td><td></td></tr><tr><td>6</td><td>2</td><td>-1.0</td></tr><tr><td>7</td><td>2</td><td></td></tr><tr><td>8</td><td>2</td><td></td></tr><tr><td>9</td><td>3</td><td></td></tr><tr><td>10</td><td>3</td><td></td></tr><tr><td>11</td><td>3</td><td></td></tr><tr><td>12</td><td>4</td><td></td></tr><tr><td>13</td><td>4</td><td></td></tr><tr><td>14</td><td>4</td><td></td></tr><tr><td>15</td><td>5</td><td></td></tr><tr><td>16</td><td>5</td><td></td></tr><tr><td>17</td><td>6</td><td></td></tr><tr><td>18</td><td>6</td><td></td></tr><tr><td>19</td><td>7</td><td></td></tr><tr><td>20+</td><td>8</td><td></td></tr></tbody></table>
 <p>This is an estimate for your own tracking, not an official index: your federation or club also applies the playing conditions of the day, the low index cap and other rules this page does not know about.</p>

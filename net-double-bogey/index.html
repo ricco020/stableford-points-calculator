@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Net Double Bogey Calculator: Adjusted Gross Score and Score Differential, Hole by Hole</title>
+<meta name="description" content="Free net double bogey calculator: enter par, stroke index and your score on each hole with your course handicap, see the strokes you get, the cap on every hole, your adjusted gross score and your score differential.">
+<link rel="canonical" href="https://ricco020.github.io/stableford-points-calculator/net-double-bogey/">
+<style>
+:root{--ink:#14261b;--paper:#eef3e6;--acc:#c2591b;--green:#2f6b3a;--line:#c9d6bd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 Georgia,serif}
+.wrap{max-width:900px;margin:0 auto;padding:26px 16px 60px}
+h1{font:800 clamp(28px,6vw,46px)/1.08 Georgia,serif;margin:8px 0}
+h1 em{color:var(--green);font-style:normal}
+.card{background:#fbfdf7;border:2px solid var(--ink);box-shadow:7px 7px 0 var(--ink);padding:16px;margin:20px 0;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:15px monospace}
+td,th{border-bottom:1px solid var(--line);padding:4px 3px;text-align:center}
+td input,.top input{width:58px;font:600 15px monospace;padding:3px;border:2px solid var(--ink);background:#fff}
+.top label{margin-right:14px;font:14px monospace;white-space:nowrap}
+tr.cap td{background:#f7dcc8;font-weight:700}
+.big{font:800 34px Georgia,serif;color:var(--green)}
+.app{border:2px dashed var(--acc);padding:14px;margin-top:28px;background:#fff4ea}
+.app a{color:var(--acc);font-weight:700}
+</style>
+</head>
+<body><div class="wrap">
+<p style="font:13px monospace"><a href="../">Stableford points calculator</a> · <a href="../skins/">Skins</a> · <a href="../nassau/">Nassau</a> · <a href="../handicap-index/">Handicap index</a> · Net double bogey</p>
+<h1>Net <em>double bogey</em> calculator</h1>
+<p>Before a round counts toward your handicap index, every hole is capped at net double bogey: par, plus 2, plus the handicap strokes you receive on that hole. The capped total is your adjusted gross score, and it is that number, not your real score, that becomes the score differential. Fill in the card below (an example round is loaded), and the holes where the cap bites turn orange.</p>
+<div class="card">
+<div class="top"><label>Course handicap <input id="hc" inputmode="numeric"></label><label>Course rating <input id="rt" inputmode="decimal"></label><label>Slope <input id="sl" inputmode="numeric"></label></div>
+<table><thead><tr><th>Hole</th><th>Par</th><th>Stroke index</th><th>Score</th><th>Strokes received</th><th>Cap</th><th>Adjusted</th></tr></thead><tbody id="rows"></tbody></table>
+<div id="out" style="margin-top:14px"></div>
+</div>
+<h2>How the cap is worked out</h2>
+<p><b>Strokes received</b>: your course handicap is spread over the 18 holes by stroke index, the hardest hole (index 1) first. With 18 you get one stroke on every hole. With 22 you get one on every hole and a second on the holes with index 1 to 4. A plus handicap gives strokes back, starting from the easiest hole (index 18).</p>
+<p><b>Cap per hole</b> = par + 2 + strokes received. On a par 4 with index 1, a player on 18 receives 1 stroke, so the cap is 7: a 9 on that hole counts as 7.</p>
+<p><b>Score differential</b> = (113 / slope) &times; (adjusted gross score &minus; course rating). In the example card the real score is 101, the adjusted gross score is 98 after the cap on holes 2, 8, and the differential is 23.3 on a course rated 71.4 with a slope of 129.</p>
+<p>This page uses the course handicap you type. Your federation adds the playing conditions calculation of the day, and rounds with holes not played follow other rules: it is an estimate for your own records, not an official posting.</p>
+<div class="app"><strong>Done with copying the card by hand?</strong> The Android app <a href="https://play.google.com/store/apps/details?id=com.play3rs.golfscorecard&amp;referrer=utm_source%3Dgithubpages%26utm_medium%3Dtool%26utm_campaign%3Dnet-double-bogey">Golf Score</a> keeps the scorecard hole by hole and spreads handicap strokes by stroke index with the same rule as this page. It is free with ads. Its Pro option adds statistics and a handicap index estimate from your saved 18 hole rounds, each one capped at net double bogey like here, plus games with friends and unlimited courses.</div>
+</div>
+<script>
+const D={"p": [4, 4, 3, 5, 4, 4, 3, 4, 5, 4, 3, 4, 5, 4, 4, 3, 5, 4], "s": [7, 1, 15, 11, 3, 9, 17, 5, 13, 8, 16, 2, 12, 6, 10, 18, 14, 4], "g": [5, 9, 4, 6, 5, 5, 3, 8, 6, 5, 6, 5, 7, 5, 6, 4, 6, 6], "hc": 18, "r": 71.4, "sl": 129};
+const $=id=>document.getElementById(id);
+function num(v){const x=parseFloat(String(v).replace(",","."));return isFinite(x)?x:null}
+function received(hc,si,holes){if(hc>=0)return Math.floor(hc/holes)+(si<=hc%holes?1:0);const b=-hc;return -(Math.floor(b/holes)+(si>holes-b%holes?1:0))}
+function build(){$("hc").value=D.hc;$("rt").value=D.r;$("sl").value=D.sl;const tb=$("rows");
+for(let i=0;i<18;i++){const tr=document.createElement("tr");tr.innerHTML=`<td>${i+1}</td><td><input inputmode="numeric" value="${D.p[i]}"></td><td><input inputmode="numeric" value="${D.s[i]}"></td><td><input inputmode="numeric" value="${D.g[i]}"></td><td class="r"></td><td class="c"></td><td class="a"></td>`;tb.appendChild(tr)}
+document.querySelectorAll("input").forEach(x=>x.oninput=calc);calc()}
+function calc(){const hc=Math.round(num($("hc").value)||0);const rt=num($("rt").value),sl=num($("sl").value);
+const trs=[...$("rows").querySelectorAll("tr")];let gross=0,adj=0,ok=true;const seen=new Set();const capped=[];
+trs.forEach((tr,i)=>{const v=[...tr.querySelectorAll("input")].map(x=>num(x.value));const [p,s,g]=v;tr.className="";
+if(p===null||s===null||s<1||s>18){ok=false;["r","c","a"].forEach(k=>tr.querySelector("."+k).textContent="");return}
+seen.add(s);const r=received(hc,s,18),cap=p+2+r;tr.querySelector(".r").textContent=r>0?"+"+r:r;tr.querySelector(".c").textContent=cap;
+if(g===null||g<=0){ok=false;tr.querySelector(".a").textContent="";return}const a=Math.min(g,cap);gross+=g;adj+=a;tr.querySelector(".a").textContent=a;if(a<g){tr.className="cap";capped.push(i+1)}});
+if(!ok){$("out").innerHTML="Fill par, stroke index (1 to 18) and score on all 18 holes.";return}
+if(seen.size!==18){$("out").innerHTML="Each stroke index from 1 to 18 must appear once.";return}
+const rating=rt===null?72:rt,slope=sl===null||sl<=0?113:sl;const d=(113/slope)*(adj-rating);
+$("out").innerHTML=`Real score <b>${gross}</b>, adjusted gross score <b>${adj}</b> (${gross-adj} stroke${gross-adj===1?"":"s"} removed${capped.length?" on hole"+(capped.length>1?"s ":" ")+capped.join(", "):""}).<div class="big">${d.toFixed(1)}</div>Score differential.`}
+build();
+</script>
+</body>
+</html>

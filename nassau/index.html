@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Golf Nassau Calculator: Front 9, Back 9 and 18 Hole Match Play (free)</title>
+<meta name="description" content="Free golf Nassau calculator for two players: enter gross scores, handicaps and stroke index and get the front nine, back nine and overall match results (3&amp;2, 1 up, all square) and what each bet pays. Runs in your browser.">
+<link rel="canonical" href="https://ricco020.github.io/stableford-points-calculator/nassau/">
+<style>
+:root{--ink:#14261b;--paper:#eef3e6;--acc:#c2591b;--green:#2f6b3a;--line:#c9d6bd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 Georgia,serif}
+.wrap{max-width:900px;margin:0 auto;padding:26px 16px 60px}
+h1{font:800 clamp(28px,6vw,46px)/1.08 Georgia,serif;margin:8px 0}
+h1 em{color:var(--green);font-style:normal}
+.card{background:#fbfdf7;border:2px solid var(--ink);box-shadow:7px 7px 0 var(--ink);padding:16px;margin:20px 0;overflow-x:auto}
+label{font:600 12px monospace;text-transform:uppercase;display:inline-block;margin:0 10px 10px 0}
+input,select{font:600 17px monospace;padding:6px;border:2px solid var(--ink);background:#fff;width:90px;display:block}
+table{border-collapse:collapse;width:100%;font:15px monospace}
+td,th{border-bottom:1px solid var(--line);padding:4px 3px;text-align:center}
+td input{width:52px;font-size:15px;padding:3px;margin:auto}
+tr.tot td{font-weight:700;background:#e3ecd6}
+.big{font:800 34px Georgia,serif;color:var(--green)}
+.app{border:2px dashed var(--acc);padding:14px;margin-top:28px;background:#fff4ea}
+.app a{color:var(--acc);font-weight:700}
+code{background:#e3ecd6;padding:0 4px}
+</style>
+</head>
+<body><div class="wrap">
+<p style="font:13px monospace"><a href="../">Stableford points calculator</a> · <a href="../skins/">Skins</a> · Nassau calculator</p>
+<h1>Golf <em>Nassau</em> calculator</h1>
+<p>A Nassau is three match play bets in one round: the front nine, the back nine and the whole 18. Each hole goes to the player with the lower net score, ties halve the hole, and every bet is settled on holes won. Enter the gross scores, both playing handicaps and the stroke index of each hole: strokes are given hole by hole, then the three matches are scored.</p>
+<div class="card">
+<label>Stake per bet<input type="number" id="val" value="5" min="0" step="0.5"></label>
+<label>Net scores<select id="net"><option value="1" selected>Net (handicaps)</option><option value="0">Gross</option></select></label>
+<div id="grid"></div>
+<div id="out" style="margin-top:14px"></div>
+</div>
+<h2>How the result is written</h2>
+<p><b>Up and holes left.</b> A player who is 3 up with 2 holes left wins the match 3&amp;2, and the match is over. A match that is level after its last hole is all square and the bet is halved. The overall bet is counted over all 18 holes, the front and back bets over holes 1 to 9 and 10 to 18.</p>
+<p><b>Strokes.</b> A playing handicap of 14 gives one stroke on each hole with stroke index 1 to 14. A handicap of 22 gives one stroke everywhere plus a second on stroke index 1 to 4. Many groups play off the difference between the two handicaps: to do that, enter 0 for the better player and the difference for the other.</p>
+<p><b>Presses.</b> Presses (a new bet started when a player falls behind) are agreed in the group and are not counted here: this page scores the three standard bets only.</p>
+<div class="app">
+<strong>Playing a Nassau this weekend?</strong> The Android app <a href="https://play.google.com/store/apps/details?id=com.play3rs.golfscorecard&amp;referrer=utm_source%3Dgithubpages%26utm_medium%3Dtool%26utm_campaign%3Dnassau">Golf Score</a> keeps the card, gives handicap strokes by stroke index and scores Nassau and match play live as you enter each hole (Nassau, match play and skins are in Pro). Stableford is free. The app also takes 3 or 4 players, with the first two against the others in best ball.
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const SI18=[7,15,3,11,1,13,5,17,9,8,16,4,12,2,14,6,18,10];
+// same rule as lib/models/scoring.dart receivedFor
+function received(hc,si,holes){
+ if(hc>=0)return Math.floor(hc/holes)+(si<=hc%holes?1:0);
+ const back=-hc;return -(Math.floor(back/holes)+(si>holes-back%holes?1:0));
+}
+const NH=18;
+function build(){
+ let h='<table><tr><th>Hole</th>';for(let i=0;i<NH;i++)h+=`<th>${i+1}</th>`;h+='<th>Hcp</th></tr>';
+ h+='<tr><td>SI</td>';for(let i=0;i<NH;i++)h+=`<td><input id="si${i}" type="number" min="1" max="18" value="${SI18[i]}"></td>`;h+='<td></td></tr>';
+ const demo=[[4,5,3,5,4,4,3,5,5,4,3,6,4,5,4,3,5,4],[5,4,3,6,5,4,4,4,5,5,3,5,5,4,4,4,6,4]];
+ const hcs=[4,12];
+ for(let p=0;p<2;p++){h+=`<tr><td><input id="n${p}" value="P${p+1}" style="width:60px"></td>`;for(let i=0;i<NH;i++)h+=`<td><input id="g${p}_${i}" type="number" min="1" value="${demo[p][i]}"></td>`;h+=`<td><input id="hc${p}" type="number" value="${hcs[p]}"></td></tr>`}
+ h+='</table>';$('grid').innerHTML=h;
+ document.querySelectorAll('#grid input').forEach(e=>e.addEventListener('input',run));run();
+}
+// same loop as Scoring.match: ends as soon as the lead is bigger than the holes left
+function match(from,to,net){
+ let up=0,played=0,decided=0;
+ for(let h=from;h<to;h++){
+  const g=[0,1].map(p=>parseInt($(`g${p}_${h}`).value));
+  if(isNaN(g[0])||isNaN(g[1]))continue;
+  const si=+$('si'+h).value;
+  const n=g.map((v,p)=>v-(net?received(parseInt($('hc'+p).value)||0,si,NH):0));
+  played++;if(n[0]<n[1])up++;if(n[1]<n[0])up--;
+  const left=(to-from)-played;
+  if(Math.abs(up)>left){decided=played;break}
+ }
+ return {up,left:(to-from)-played,decided};
+}
+function run(){
+ const val=parseFloat($('val').value)||0,net=$('net').value==='1';
+ const nm=p=>$('n'+p).value||('P'+(p+1));
+ const bets=[['Front 9',0,9],['Back 9',9,18],['Overall 18',0,18]];
+ let h='<table><tr><th>Bet</th><th>Result</th><th>Winner</th></tr>',tot=0;
+ for(const [lab,a,b] of bets){
+  const m=match(a,b,net),span=b-a;
+  let res,w='-';
+  if(m.up===0&&m.left===0){res='all square (halved)'}
+  else if(m.decided&&span-m.decided>0){res=`${Math.abs(m.up)}&${span-m.decided}`;w=nm(m.up>0?0:1);tot+=(m.up>0?1:-1)}
+  else if(m.left===0){res=`${Math.abs(m.up)} up`;w=nm(m.up>0?0:1);tot+=(m.up>0?1:-1)}
+  else if(m.up===0){res=`level, ${m.left} to play`}
+  else{res=`${nm(m.up>0?0:1)} ${Math.abs(m.up)} up, ${m.left} to play`}
+  h+=`<tr><td>${lab}</td><td>${res}</td><td>${w}</td></tr>`;
+ }
+ const net0=tot*val;
+ h+=`<tr class="tot"><td colspan="2">Net for ${nm(0)} (settled bets)</td><td>${net0>0?'+':''}${net0.toFixed(2)}</td></tr></table>`;
+ $('out').innerHTML=h;
+}
+$('val').addEventListener('input',run);$('net').addEventListener('input',run);build();
+</script>
+</body></html>
